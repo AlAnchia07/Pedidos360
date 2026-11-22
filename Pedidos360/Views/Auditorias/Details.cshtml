@@ -1,0 +1,140 @@
+﻿@model Pedidos360.Models.AuditoriaViewModel
+@using System.Text.Json
+@using System.Text.RegularExpressions
+@{
+    ViewData["Title"] = "Detalle del movimiento";
+}
+
+@functions {
+    static readonly Dictionary<string, string> Etiquetas = new()
+    {
+        ["ImpuestoPorc"] = "Impuesto (%)",
+        ["StockMinimo"] = "Stock mínimo",
+        ["CategoriaId"] = "Categoría (Id)",
+        ["ImagenDatos"] = "Imagen"
+    };
+
+    static readonly HashSet<string> Ocultos = new()
+    {
+        "ImagenContentType", "ImagenUrl"
+    };
+
+    static string Etiqueta(string campo) =>
+        Etiquetas.TryGetValue(campo, out var etiqueta) ? etiqueta : campo;
+
+    static string Formatear(JsonElement valor)
+    {
+        switch (valor.ValueKind)
+        {
+            case JsonValueKind.True: return "Sí";
+            case JsonValueKind.False: return "No";
+            case JsonValueKind.Null: return "—";
+            case JsonValueKind.String:
+                var texto = valor.GetString() ?? "";
+                if (texto.Length == 0) return "—";
+
+                var m = Regex.Match(texto, @"binario: (\d+) bytes");
+                if (m.Success)
+                    return $"Imagen ({long.Parse(m.Groups[1].Value) / 1024} KB)";
+
+                return texto;
+            default:
+                return valor.ToString();
+        }
+    }
+}
+
+<h1 class="page-title">Detalle del movimiento</h1>
+<p class="page-subtitle">Consulta qué cambió en este registro</p>
+
+<div class="panel table-responsive mb-3">
+    <table class="table align-middle mb-0">
+        <thead>
+            <tr>
+                <th>Fecha</th>
+                <th>Acción</th>
+                <th>Tabla</th>
+                <th>Registro afectado</th>
+                <th>Usuario responsable</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>@Model.Fecha</td>
+                <td>@Model.Accion</td>
+                <td>@Model.Tabla</td>
+                <td>@Model.RegistroId</td>
+                <td>@Model.Usuario</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<div class="row g-3">
+    @if (Model.DatosAnteriores != null)
+    {
+        <div class="col-md-6">
+            <div class="panel table-responsive">
+                <h5 class="mb-3">Registro anterior</h5>
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr><th>Campo</th><th>Valor</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var campo in Model.DatosAnteriores.Where(c => !Ocultos.Contains(c.Key)))
+                        {
+                            var cambio = Model.DatosNuevos != null
+                            && Model.DatosNuevos.TryGetValue(campo.Key, out var nuevo)
+                            && nuevo.ToString() != campo.Value.ToString();
+
+                            <tr class="@(cambio ? "table-warning" : "")">
+                                <td>@Etiqueta(campo.Key)</td>
+                                <td>@Formatear(campo.Value)</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+
+    @if (Model.DatosNuevos != null)
+    {
+        <div class="col-md-6">
+            <div class="panel table-responsive">
+                <h5 class="mb-3">Registro nuevo</h5>
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr><th>Campo</th><th>Valor</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var campo in Model.DatosNuevos.Where(c => !Ocultos.Contains(c.Key)))
+                        {
+                            var cambio = Model.DatosAnteriores != null
+                            && Model.DatosAnteriores.TryGetValue(campo.Key, out var anterior)
+                            && anterior.ToString() != campo.Value.ToString();
+
+                            <tr class="@(cambio ? "table-warning" : "")">
+                                <td>@Etiqueta(campo.Key)</td>
+                                <td>@Formatear(campo.Value)</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+</div>
+
+@if (Model.DatosAnteriores == null && Model.DatosNuevos == null)
+{
+    <div class="panel">
+        <p class="text-center text-muted mb-0">Este movimiento no tiene datos registrados</p>
+    </div>
+}
+
+<div class="mt-3">
+    <a asp-action="Index" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left"></i> Volver a movimientos
+    </a>
+</div>

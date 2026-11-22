@@ -38,6 +38,7 @@
                     @if (User.IsInRole("Admin"))
                     {
                         <a asp-controller="Users" asp-action="Index" class="nav-link-item @Active("Users")"><i class="bi bi-person-gear"></i> Usuarios</a>
+                        <a asp-controller="Auditorias" asp-action="Index" class="nav-link-item @Active("Auditorias")"><i class="bi bi-layout-text-window-reverse"></i> Auditoria</a>
                     }
                 }
                 else

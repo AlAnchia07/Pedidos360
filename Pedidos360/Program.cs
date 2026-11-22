@@ -80,6 +80,8 @@ builder.Services.ConfigureApplicationCookie(options =>
     };
 });
 
+builder.Services.AddHttpContextAccessor();
+
 var app = builder.Build();
 await IdentitySeeder.SeedAsync(app.Services, app.Configuration);
 

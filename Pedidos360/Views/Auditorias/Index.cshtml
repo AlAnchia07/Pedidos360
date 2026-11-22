@@ -1,0 +1,43 @@
+﻿@model List<Pedidos360.Models.AuditoriaViewModel>
+@{
+	ViewData["Title"] = "Movimientos";
+}
+
+<h1 class="page-title">Movimientos</h1>
+<p class="page-subtitle">Observa los ultimos movimientos en tu negocio</p>
+
+<div class="panel table-responsive">
+    <table class="table table-hover align-middle">
+        <thead>
+            <tr>
+                <th>Fecha</th>
+                <th>Accion</th>
+                <th>Tabla</th>
+                <th>Registro Afectado</th>
+                <th>Usuario responsable</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var auditoria in Model)
+            {
+                <tr>
+                    <td>@auditoria.Fecha</td>
+                    <td>@auditoria.Accion</td>
+                    <td>@auditoria.Tabla</td>
+                    <td>@auditoria.RegistroId</td>
+                    <td>@auditoria.Usuario</td>
+                    <td>
+                        <a asp-action="Details" asp-route-id="@auditoria.Id" class="btn btn-outline-secondary btn-sm btn-icon" title="Consultar">
+                            <i class="bi bi-eye"></i>
+                        </a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    @if (!Model.Any())
+    {
+        <p class="text-center text-muted">No hay movimientos registrados</p>
+    }
+</div>
