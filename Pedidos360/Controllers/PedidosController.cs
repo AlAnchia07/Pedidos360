@@ -7,6 +7,7 @@ using Pedidos360.Data;
 using Pedidos360.DTOs;
 using Pedidos360.Models;
 using Pedidos360.Security;
+using Pedidos360.Services;
 
 namespace Pedidos360.Controllers
 {
@@ -15,13 +16,15 @@ namespace Pedidos360.Controllers
     {
         private readonly ApplicationDbContext _context;
         private readonly UserManager<IdentityUser> _userManager;
-
+        private readonly ExportacionService _exportacionService;
         public PedidosController(
-            ApplicationDbContext context,
-            UserManager<IdentityUser> userManager)
+        ApplicationDbContext context,
+        UserManager<IdentityUser> userManager,
+        ExportacionService exportacionService)
         {
             _context = context;
             _userManager = userManager;
+            _exportacionService = exportacionService;
         }
 
         // GET: Pedidos
@@ -239,7 +242,56 @@ namespace Pedidos360.Controllers
         }
 
 
+        // GET: Pedidos/ExportarExcel/5
+        public async Task<IActionResult> ExportarExcel(int id)
+        {
+            var pedido = await _context.Pedidos
+                .Include(p => p.Cliente)
+                .Include(p => p.Usuario)
+                .Include(p => p.Detalles)
+                    .ThenInclude(d => d.Producto)
+                .FirstOrDefaultAsync(p => p.Id == id);
+
+            if (pedido == null)
+            {
+                return NotFound();
+            }
+
+            var archivo = _exportacionService.GenerarExcel(pedido);
+
+            return File(
+                archivo,
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                $"Pedido_{pedido.Id}.xlsx"
+            );
+        }
+        // GET: Pedidos/ExportarPdf/5
+        public async Task<IActionResult> ExportarPdf(int id)
+        {
+            var pedido = await _context.Pedidos
+                .Include(p => p.Cliente)
+                .Include(p => p.Usuario)
+                .Include(p => p.Detalles)
+                    .ThenInclude(d => d.Producto)
+                .FirstOrDefaultAsync(p => p.Id == id);
+
+            if (pedido == null)
+            {
+                return NotFound();
+            }
+
+            var archivo = _exportacionService.GenerarPdf(pedido);
+
+            return File(
+                archivo,
+                "application/pdf",
+                $"Pedido_{pedido.Id}.pdf"
+            );
+        }
+    }
+
+
 
 
     }
-}
+

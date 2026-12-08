@@ -97,6 +97,26 @@
 
 <br />
 
-<a asp-action="Index" class="btn btn-secondary">
-    Volver a pedidos
-</a>
+
+<div class="d-flex gap-2 mt-3">
+
+    <a asp-action="Index" class="btn btn-secondary">
+        Volver a pedidos
+    </a>
+
+    <a asp-action="ExportarExcel"
+       asp-route-id="@Model.Id"
+       class="btn btn-success">
+        <i class="bi bi-file-earmark-excel"></i>
+        Descargar Excel
+    </a>
+
+    <a asp-action="ExportarPdf"
+       asp-route-id="@Model.Id"
+       class="btn btn-danger">
+       <i class="bi bi-file-earmark-pdf"></i>
+       Descargar PDF
+    </a>
+
+</div>
+

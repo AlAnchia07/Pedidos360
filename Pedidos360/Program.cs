@@ -3,6 +3,8 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Pedidos360.Data;
 using Pedidos360.Security;
+using Pedidos360.Services;
+using QuestPDF.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -81,6 +83,8 @@ builder.Services.ConfigureApplicationCookie(options =>
 });
 
 builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<ExportacionService>();
+QuestPDF.Settings.License = LicenseType.Community;
 
 var app = builder.Build();
 await IdentitySeeder.SeedAsync(app.Services, app.Configuration);
