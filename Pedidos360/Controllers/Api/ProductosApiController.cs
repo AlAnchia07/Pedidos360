@@ -20,14 +20,17 @@ namespace Pedidos360.Controllers.Api
 
         // GET: /api/productos/buscar?q=...&limit=10
         [HttpGet("buscar")]
-        public async Task<IActionResult> Buscar([FromQuery] string q, [FromQuery] int limit = 10)
+        public async Task<IActionResult> Buscar([FromQuery] string? q, [FromQuery] int limit = 50)
         {
-            if (string.IsNullOrWhiteSpace(q)) return Ok(new object[0]);
-
             limit = Math.Min(Math.Max(limit, 1), 50);
 
-            var items = await _context.Productos
-                .Where(p => p.Nombre.Contains(q) && p.Activo && p.Stock > 0)
+            var consulta = _context.Productos
+                .Where(p => p.Activo && p.Stock > 0);
+
+            if (!string.IsNullOrWhiteSpace(q))
+                consulta = consulta.Where(p => p.Nombre.Contains(q!));
+
+            var items = await consulta
                 .OrderBy(p => p.Nombre)
                 .Take(limit)
                 .Select(p => new

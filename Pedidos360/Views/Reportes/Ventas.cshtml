@@ -1,0 +1,93 @@
+@model Pedidos360.Models.ViewModels.ReporteVentasViewModel
+@{
+    ViewData["Title"] = "Reportes de ventas";
+}
+
+<h1 class="page-title">Reportes de ventas</h1>
+<p class="page-subtitle">Consulta las ventas por periodo y cliente.</p>
+
+<div class="panel mb-4">
+    <form asp-action="Ventas" method="get">
+        <div class="row g-3 align-items-end">
+            <div class="col-12 col-md-3">
+                <label for="desde" class="form-label">Desde</label>
+                <input id="desde" name="desde" type="date" class="form-control" value="@(Model.Desde?.ToString("yyyy-MM-dd"))" />
+            </div>
+            <div class="col-12 col-md-3">
+                <label for="hasta" class="form-label">Hasta</label>
+                <input id="hasta" name="hasta" type="date" class="form-control" value="@(Model.Hasta?.ToString("yyyy-MM-dd"))" />
+            </div>
+            <div class="col-12 col-md-4">
+                <label for="clienteId" class="form-label">Cliente</label>
+                <select id="clienteId" name="clienteId" class="form-select">
+                    <option value="">Todos los clientes</option>
+                    @foreach (var cliente in Model.Clientes)
+                    {
+                        <option value="@cliente.Id" selected="@(Model.ClienteId == cliente.Id)">@cliente.Nombre</option>
+                    }
+                </select>
+            </div>
+            <div class="col-12 col-md-2 d-flex gap-2">
+                <button type="submit" class="btn btn-primary flex-grow-1">Filtrar</button>
+                <a asp-action="Ventas" class="btn btn-outline-secondary">Limpiar</a>
+            </div>
+        </div>
+    </form>
+</div>
+
+@if (!string.IsNullOrEmpty(Model.Error))
+{
+    <div class="alert alert-warning" role="alert">@Model.Error</div>
+}
+else
+{
+    <div class="row g-3 mb-4">
+        <div class="col-12 col-md-6">
+            <div class="stat-card">
+                <i class="bi bi-cash-stack"></i>
+                <div class="stat-value">@Model.TotalVendido.ToString("C2")</div>
+                <div class="stat-label">Total vendido</div>
+            </div>
+        </div>
+        <div class="col-12 col-md-6">
+            <div class="stat-card">
+                <i class="bi bi-receipt"></i>
+                <div class="stat-value">@Model.CantidadPedidos</div>
+                <div class="stat-label">Cantidad de pedidos</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="panel">
+        <h2 class="panel-title">Pedidos incluidos</h2>
+        <div class="table-responsive">
+            <table class="table table-striped table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Número</th>
+                        <th>Fecha</th>
+                        <th>Cliente</th>
+                        <th>Estado</th>
+                        <th class="text-end">Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var pedido in Model.Pedidos)
+                    {
+                        <tr>
+                            <td><a asp-controller="Pedidos" asp-action="Details" asp-route-id="@pedido.Id">#@pedido.Id</a></td>
+                            <td>@pedido.Fecha.ToString("dd/MM/yyyy HH:mm")</td>
+                            <td>@pedido.Cliente?.Nombre</td>
+                            <td>@pedido.Estado</td>
+                            <td class="text-end">@pedido.Total.ToString("C2")</td>
+                        </tr>
+                    }
+                    @if (Model.Pedidos.Count == 0)
+                    {
+                        <tr><td colspan="5" class="text-center text-muted py-4">No hay pedidos para los filtros seleccionados.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

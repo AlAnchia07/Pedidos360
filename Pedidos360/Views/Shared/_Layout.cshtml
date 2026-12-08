@@ -34,6 +34,7 @@
                     <a asp-controller="Categorias" asp-action="Index" class="nav-link-item @Active("Categorias")"><i class="bi bi-tags"></i> Categorías</a>
                     <a asp-controller="Clientes" asp-action="Index" class="nav-link-item @Active("Clientes")"><i class="bi bi-people"></i> Clientes</a>
                     <a asp-controller="Pedidos" asp-action="Index" class="nav-link-item @Active("Pedidos")"><i class="bi bi-cart3"></i> Pedidos</a>
+                    <a asp-controller="Reportes" asp-action="Ventas" class="nav-link-item @Active("Reportes")"><i class="bi bi-graph-up-arrow"></i> Reportes de ventas</a>
 
                     @if (User.IsInRole("Admin"))
                     {

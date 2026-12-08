@@ -41,8 +41,8 @@
                    placeholder="Escriba el nombre del producto..." />
         </div>
 
-        <div id="ResultadosProductos" class="list-group mb-3">
-        </div>
+        <div id="EstadoProductos" class="form-text mb-2" aria-live="polite">Cargando productos disponibles...</div>
+        <div id="ResultadosProductos" class="d-flex flex-wrap gap-2 mb-4"></div>
 
         <h4>Detalle del pedido</h4>
 
@@ -93,48 +93,55 @@
             // Lista de productos agregados al pedido
             let productosPedido = [];
 
-            // BUSCAR PRODUCTOS
-            $("#BuscarProducto").on("input", function () {
-                let texto = $(this).val();
-
-                if (texto.length < 2) {
-                    $("#ResultadosProductos").empty();
-                    return;
-                }
-
+            // Cargar productos disponibles y filtrar por nombre.
+            function buscarProductos(texto = "") {
+                $("#EstadoProductos").text("Buscando productos...");
                 $.ajax({
                     url: "/api/productos/buscar",
                     type: "GET",
-                    data: { q: texto },
+                    data: { q: texto, limit: 50 },
 
                     success: function (productos) {
-                        $("#ResultadosProductos").empty();
+                        let resultados = $("#ResultadosProductos").empty();
+
+                        if (productos.length === 0) {
+                            $("#EstadoProductos").text(texto
+                                ? "No hay productos disponibles que coincidan con la búsqueda."
+                                : "No hay productos activos con existencias disponibles.");
+                            return;
+                        }
+
+                        $("#EstadoProductos").text("Selecciona un producto para añadirlo al pedido.");
 
                         productos.forEach(function (producto) {
-                            let elemento = `
-                                <button type="button"
-                                    class="list-group-item list-group-item-action agregar-producto"
-                                    data-id="${producto.id}"
-                                    data-nombre="${producto.nombre}"
-                                    data-precio="${producto.precio}"
-                                    data-impuesto="${producto.impuesto}"
-                                    data-stock="${producto.stock}">
-                                    ${producto.nombre}
-                                    - ₡${producto.precio}
-                                    (Stock: ${producto.stock})
-                                </button>
-                            `;
+                            let tarjeta = $("<button>", { type: "button" })
+                                .addClass("btn btn-outline-primary text-start p-3 agregar-producto")
+                                .css({ minWidth: "210px", flex: "1 1 210px", maxWidth: "320px" })
+                                .attr("data-id", producto.id)
+                                .attr("data-nombre", producto.nombre)
+                                .attr("data-precio", producto.precio)
+                                .attr("data-impuesto", producto.impuesto)
+                                .attr("data-stock", producto.stock);
 
-                            $("#ResultadosProductos").append(elemento);
+                            tarjeta.append($("<span>").addClass("d-block fw-semibold").text(producto.nombre));
+                            tarjeta.append($("<span>").addClass("d-block small").text("₡" + Number(producto.precio).toFixed(2)));
+                            tarjeta.append($("<span>").addClass("d-block small text-muted").text("Existencias: " + producto.stock));
+                            resultados.append(tarjeta);
                         });
                     },
 
                     error: function () {
                         $("#ResultadosProductos").empty();
-                        console.log("Error al buscar productos");
+                        $("#EstadoProductos").text("No se pudieron cargar los productos. Recarga la página e inténtalo de nuevo.");
                     }
                 });
+            }
+
+            $("#BuscarProducto").on("input", function () {
+                buscarProductos($(this).val().trim());
             });
+
+            buscarProductos();
 
             // AGREGAR PRODUCTO
             $(document).on("click", ".agregar-producto", function () {
