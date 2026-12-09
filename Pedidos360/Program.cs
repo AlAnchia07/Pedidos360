@@ -88,16 +88,19 @@ QuestPDF.Settings.License = LicenseType.Community;
 
 var app = builder.Build();
 await IdentitySeeder.SeedAsync(app.Services, app.Configuration);
+if (app.Environment.IsDevelopment())
+    await DemoSeeder.SeedAsync(app.Services, app.Environment);
 
 // Configure the HTTP request pipeline.
+app.UseExceptionHandler("/Error/500");
 if (!app.Environment.IsDevelopment())
 {
-    app.UseExceptionHandler("/Home/Error");
     // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
 
-app.UseStatusCodePagesWithReExecute("/Error/{0}");
+app.UseWhen(context => !context.Request.Path.StartsWithSegments("/api"),
+    branch => branch.UseStatusCodePagesWithReExecute("/Error/{0}"));
 
 app.UseHttpsRedirection();
 app.UseStaticFiles();
